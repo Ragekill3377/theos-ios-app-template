@@ -1,0 +1,17 @@
+{
+  "name": "App Template",
+  "version": "1.0.0",
+  "native": {
+    "abiVersion": 1,
+    "languages": ["C", "C++20", "Objective-C", "Objective-C++"],
+    "portable": true
+  },
+  "tools": [
+    {"id": "json", "title": "JSON Studio", "native": true},
+    {"id": "text", "title": "Text Lab", "native": true},
+    {"id": "device", "title": "Device Info", "native": true}
+  ],
+  "enabled": true,
+  "score": 98.5,
+  "notes": null
+}

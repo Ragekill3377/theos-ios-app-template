@@ -1,0 +1,5 @@
+App Template is a general-purpose Flutter iOS starter built with Theos on Linux.
+
+It combines a Dart application layer with portable C and C++20 utilities and
+Objective-C++ platform services. All native code is reached through one stable
+C ABI exposed to Dart FFI.

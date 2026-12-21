@@ -1,0 +1,8 @@
+Package: com.example.apptemplate
+Name: App Template
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: General-purpose Flutter + native iOS application template built with Theos.
+Maintainer: Ragekill3377
+Author: Ragekill3377
+Section: Applications

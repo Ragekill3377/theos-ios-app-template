@@ -1,0 +1,44 @@
+# Theos build output
+.theos/
+packages/
+compile_commands.json
+last_package
+
+# Project build output
+build/flutter/
+build/out/
+build/generated/
+build/host/
+
+# Flutter / Dart
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/build/
+app/ios/
+app/linux/
+app/macos/
+app/windows/
+app/web/
+app/android/
+
+# Python and editor noise
+__pycache__/
+*.pyc
+*.swp
+.idea/
+.vscode/
+.DS_Store
+
+# Never commit signing material or local SDKs
+*.p12
+*.mobileprovision
+*.cer
+*.key
+*.ipa
+*.deb
+*.dylib
+*.so
+*.o
+*.a
