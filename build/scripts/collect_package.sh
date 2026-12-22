@@ -1,5 +1,4 @@
 #!/bin/bash
-# Copies the IPA produced by Theos to build/out with a clear name and validates it.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 

@@ -1,5 +1,4 @@
 #!/bin/bash
-# Runs before Theos compiles the native sources. Builds all Flutter outputs.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 
@@ -24,7 +23,6 @@ fi
 
 python3 "$PROJECT_ROOT/build/scripts/flutter_build.py"
 
-# Keep the Theos control file in sync with config/app.mk for future invocations.
 python3 - "$PROJECT_ROOT" <<'PY'
 import os, sys
 from pathlib import Path

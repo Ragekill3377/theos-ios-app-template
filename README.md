@@ -68,7 +68,7 @@ Theos also writes `packages/com.example.apptemplate_1.0.0.ipa`. `make package` v
 
 ### Signing
 
-The produced IPA is **unsigned**. The app executable is ad-hoc signed with Theos `ldid`; `Info.plist` and the IPA archive are not protected by an App Store or development provisioning signature. To install on a physical device, sign the IPA with your own certificate and provisioning profile (for example with `ldid`, `codesign` on macOS, or a sideloading tool). See [ Limitations ](#limitations).
+The produced IPA is **unsigned**. The app executable is ad-hoc signed with Theos `ldid`; `Info.plist` and the IPA archive are not protected by an App Store or development provisioning signature. To install on a physical device, sign the IPA with your own certificate and provisioning profile (for example with `ldid`, `codesign` on macOS, or a sideloading tool).
 
 ## Commands
 
@@ -135,17 +135,15 @@ Environment variables understood by the scripts: `THEOS` (Theos path), `FLUTTER_
 
 ## How the build works
 
-1. `make package` starts Theos with `TARGET=iphone:clang:16.5:15.0`, `SDKBINPATH` and compilers set to Hikari LLVM 20, and `ARCHS = arm64`.
-2. `before-AppTemplate-all` runs `build/scripts/prepare_build.sh`, which runs `build/scripts/flutter_build.py`:
-   - `flutter pub get`
-   - `frontend_server` AOT kernel compilation (`--target=flutter --aot --tfa --target-os ios`) into `build/flutter/app.dill`
-   - asset bundling, MaterialIcons font, compiled Metal shaders, `AssetManifest.bin`, `FontManifest.json`
-   - Linux `gen_snapshot` (`--snapshot_kind=app-aot-macho-dylib`) produces `App.framework/App`, an ARM64 Mach-O dylib
-   - generates `Info.plist`, `PkgInfo`, `App.framework/Info.plist`, and copies `Flutter.framework` from the cached engine
-3. Theos compiles `main.m`, `AppDelegate.m`, `at_c.c`, `at_json.cpp`, `at_text.cpp` and `at_platform.mm` with Hikari clang/clang++ (C++20, ARC for Objective-C), and links the `AppTemplate` Mach-O executable against `Flutter.framework` with `ld64.lld` (`-fuse-ld=lld`) and rpath `@executable_path/Frameworks`.
-4. Theos stages `Applications/AppTemplate.app`; `after-AppTemplate-stage` injects `Flutter.framework`, `App.framework`, `flutter_assets`, `Info.plist` and `PkgInfo`.
-5. Theos `ipa.mk` zips `Payload/AppTemplate.app` into `packages/com.example.apptemplate_1.0.0.ipa`.
-6. `after-package` copies it to `build/out/AppTemplate-1.0.0-1-unsigned.ipa` and runs `validate_ipa.py`.
+| Command | What it does |
+| --- | --- |
+| `make setup` | Downloads or verifies the SDK, Flutter SDK, Hikari toolchain, `gen_snapshot` and iOS engine artifacts. |
+| `make doctor` | Checks the host tools, toolchain, SDK, Flutter and config. |
+| `make package` | Builds the Flutter AOT snapshot, compiles and links the native code with Theos, stages the app, packs the IPA and validates it. |
+| `make rebuild` | Runs `make clean`, then `make package`. |
+| `make test` | Builds and runs the host native tests, then the Dart, FFI and widget tests. |
+| `make verify` | Validates the newest IPA in `build/out`. |
+| `make stage` | Compiles and stages `AppTemplate.app` without packaging. |
 
 More detail: [docs/build-pipeline.md](docs/build-pipeline.md).
 
@@ -172,17 +170,6 @@ See [docs/configuration.md](docs/configuration.md).
 ## Adding native code
 
 Add a function to `native/include/at_native.h`, implement it in C (`at_c.c`), C++20 (`at_json.cpp`/`at_text.cpp`) or Objective-C++ (`at_platform.mm`), add the source file to `AppTemplate_FILES` in the root `Makefile`, declare a Dart binding in `app/lib/services/native/native_core.dart`, and extend the host native tests and Dart FFI tests. See [docs/native-ffi.md](docs/native-ffi.md).
-
-## Limitations
-
-- The IPA is unsigned (ad-hoc signed executable only). There is no App Store or development provisioning signature and no entitlements by default.
-- No Flutter plugins are integrated. iOS plugins usually ship Swift or CocoaPods binaries; this template intentionally avoids Swift and uses a direct C ABI instead. Adding Swift or plugin pods would require a different build flow.
-- No Flutter DevTools / hot reload on device: the pipeline builds release AOT snapshots only. Debug/profile modes are not wired into `make package`.
-- Simulator builds (x86_64/arm64 simulator slices) are not produced; only device ARM64.
-- iPad multitasking, app icons, custom launch storyboards and asset catalogs are not included.
-- Flutter Linux host engine artifacts are downloaded by `make setup` to compile shaders and bundled assets on Linux.
-- `Hikari-Linux-Builds` does not publish an explicit license for the toolchain archive; review the upstream Hikari project before redistribution. `xcross_gen_snapshot` is a separate prebuilt `gen_snapshot` used for the Dart AOT step; its repository is credited below.
-- The build was developed and verified on Ubuntu 24.04 under WSL2. Native Linux should work the same when dependencies are installed.
 
 ## Credits and licenses
 

@@ -1,5 +1,4 @@
 #!/bin/bash
-# Installs or verifies the Linux build dependencies for the template.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 
@@ -72,7 +71,6 @@ esac
 say "Theos: $THEOS_PATH"
 say "Configuration: $APP_NAME ($BUNDLE_ID) $APP_VERSION+$BUILD_NUMBER, iOS $DEPLOYMENT_TARGET+, SDK $SDK_VERSION"
 
-# iOS SDK (from the public theos/sdks releases; never bundled in this repository).
 SDK_DIR="$THEOS_PATH/sdks/iPhoneOS$SDK_VERSION.sdk"
 if [ ! -d "$SDK_DIR" ]; then
   say "Installing iPhoneOS$SDK_VERSION.sdk into $THEOS_PATH/sdks"
@@ -85,7 +83,6 @@ else
   say "iOS SDK: $SDK_DIR"
 fi
 
-# Flutter SDK.
 if [ -z "$FLUTTER_SDK" ]; then
   say "Flutter SDK not found; installing Flutter $FLUTTER_VERSION"
   flutter_archive="$CACHE_ROOT/downloads/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
@@ -102,7 +99,6 @@ if [ ! -x "$FLUTTER_SDK/bin/cache/artifacts/engine/linux-x64/impellerc" ]; then
   "$FLUTTER_SDK/bin/flutter" precache --linux
 fi
 
-# Hikari LLVM 20.x toolchain.
 if [ -z "$HIKARI_BIN_DIR" ]; then
   say "Hikari toolchain not found; installing the pinned LLVM 20.1.5 release"
   hikari_archive="$CACHE_ROOT/downloads/Hikari-LLVM-20.1.5b-Linux.tar.xz"
@@ -124,8 +120,6 @@ fi
 say "Hikari toolchain: $HIKARI_BIN_DIR"
 "$HIKARI_BIN_DIR/clang" --version | head -1
 
-# The Hikari lld build expects libxml2.so.16 (Arch/Manjaro soname). On distros
-# that ship libxml2.so.2 only, provide a private compatibility symlink.
 HIKARI_ROOT=$(CDPATH= cd -- "$HIKARI_BIN_DIR/.." && pwd)
 COMPAT_DIR="$HIKARI_ROOT/lib/host-compat"
 mkdir -p "$COMPAT_DIR"
@@ -139,7 +133,6 @@ if ! LD_LIBRARY_PATH="$COMPAT_DIR" "$HIKARI_BIN_DIR/ld64.lld" --version >/dev/nu
 fi
 LD_LIBRARY_PATH="$COMPAT_DIR" "$HIKARI_BIN_DIR/ld64.lld" --version | head -1
 
-# Linux-hosted AOT compiler for Flutter iOS release/profile snapshots.
 GEN_SNAPSHOT="$CACHE_ROOT/gen_snapshot/$GEN_SNAPSHOT_VERSION/gen_snapshot"
 if [ ! -x "$GEN_SNAPSHOT" ]; then
   zip_path="$CACHE_ROOT/downloads/gen_snapshot-release-linux-x64-$GEN_SNAPSHOT_VERSION.zip"
@@ -151,7 +144,6 @@ if [ ! -x "$GEN_SNAPSHOT" ]; then
 fi
 say "AOT compiler: $GEN_SNAPSHOT"
 
-# Flutter iOS engine artifacts matching the SDK engine revision.
 ENGINE_DIR="$CACHE_ROOT/flutter-engine/$FLUTTER_ENGINE_HASH/ios-release"
 if [ ! -f "$ENGINE_DIR/Flutter.xcframework/ios-arm64/Flutter.framework/Flutter" ]; then
   zip_path="$CACHE_ROOT/downloads/ios-release-$FLUTTER_ENGINE_HASH.zip"

@@ -1,5 +1,4 @@
 #!/bin/sh
-# Print the path to a valid Theos installation. Exits 1 when none is found.
 set -eu
 
 for candidate in "${THEOS:-}" "${HOME}/theos" "/opt/theos" "/usr/local/theos" "/usr/share/theos"; do

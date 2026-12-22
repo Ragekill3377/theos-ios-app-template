@@ -1,5 +1,4 @@
 #!/bin/sh
-# Print the Flutter SDK root. Exits 1 when none is found.
 set -eu
 
 for candidate in "${FLUTTER_ROOT:-}" "${HOME}/sdk/flutter" "${HOME}/flutter" "/opt/flutter" "/usr/local/flutter"; do

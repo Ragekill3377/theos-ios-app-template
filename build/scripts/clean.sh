@@ -1,5 +1,4 @@
 #!/bin/bash
-# Removes build outputs but keeps downloaded tool caches outside the project.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 cd "$PROJECT_ROOT"

@@ -1,5 +1,4 @@
 #!/bin/bash
-# Diagnoses missing, incompatible or optional dependencies for the Linux iOS build.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 
@@ -94,17 +93,12 @@ if [ -n "$HIKARI_BIN_DIR" ] && [ -x "$HIKARI_BIN_DIR/clang" ]; then
 int at_smoke_c(int value) { return value * 2; }
 EOF
     cat > "$TMP/b.cpp" <<'EOF'
-#include <string>
-#include <vector>
 extern "C" int at_smoke_cpp() { std::vector<std::string> v{"a", "b"}; return static_cast<int>(v.size()); }
 EOF
     cat > "$TMP/c.m" <<'EOF'
-#import <Foundation/Foundation.h>
 int at_smoke_objc(void) { return (int)[@"ok" length]; }
 EOF
     cat > "$TMP/d.mm" <<'EOF'
-#import <Foundation/Foundation.h>
-#include <string>
 extern "C" int at_smoke_c(int value);
 extern "C" int at_smoke_cpp(void);
 extern "C" int at_smoke_objc(void);

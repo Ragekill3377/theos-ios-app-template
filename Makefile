@@ -1,7 +1,6 @@
 PACKAGE_FORMAT = ipa
 ARCHS = arm64
 
-# Project configuration lives in config/app.mk.
 include config/app.mk
 
 THEOS ?= $(shell sh build/scripts/find_theos.sh 2>/dev/null)
@@ -20,8 +19,6 @@ export LD_LIBRARY_PATH := $(HIKARI_BIN)/../lib/host-compat:$(LD_LIBRARY_PATH)
 THEOS_MAKE_PATH := $(THEOS)/makefiles
 TARGET := iphone:clang:$(SDK_VERSION):$(DEPLOYMENT_TARGET)
 
-# Use the Hikari LLVM toolchain for every native compilation and link step.
-# When Hikari is missing, prepare_build.sh stops the build with a clear error.
 ifneq ($(strip $(HIKARI_BIN)),)
 SDKBINPATH := $(HIKARI_BIN)
 TARGET_CC := $(HIKARI_BIN)/clang
@@ -48,8 +45,6 @@ $(APP_NAME)_FRAMEWORKS = UIKit Foundation CoreFoundation
 ifneq ($(strip $(ENTITLEMENTS_PLIST)),)
 $(APP_NAME)_ENTITLEMENTS = $(ENTITLEMENTS_PLIST)
 endif
-# Theos enables clang modules by default; the iPhoneOS 16.5 SDK headers are not
-# module-clean with LLVM 20, so disable modules for every language.
 $(APP_NAME)_CFLAGS = -fno-modules -I$(THEOS_PROJECT_DIR)/native/include -F$(THEOS_PROJECT_DIR)/build/flutter/Frameworks
 $(APP_NAME)_CCFLAGS = -fno-modules -std=c++20 -I$(THEOS_PROJECT_DIR)/native/include
 $(APP_NAME)_OBJCFLAGS = -fno-modules -fobjc-arc
@@ -62,15 +57,12 @@ $(APP_NAME)_LDFLAGS = \
 
 include $(THEOS_MAKE_PATH)/application.mk
 
-# Flutter build runs before Theos compiles and links the native sources.
 before-$(APP_NAME)-all::
 	@bash build/scripts/prepare_build.sh
 
-# Add Info.plist, Flutter.framework, App.framework and Flutter assets to the Theos staging bundle.
 after-$(APP_NAME)-stage::
 	@bash build/scripts/stage_app.sh "$(THEOS_STAGING_DIR)/Applications/$(APP_NAME).app"
 
-# Copy and validate the IPA that Theos produced in packages/.
 after-package::
 	@bash build/scripts/collect_package.sh
 

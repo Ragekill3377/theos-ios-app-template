@@ -1,6 +1,4 @@
 #!/bin/sh
-# Print the Hikari toolchain bin directory. Exits 1 when none is found.
-# Usage: find_hikari.sh [theos-path]
 set -eu
 
 theos_path="${1:-${THEOS:-}}"
@@ -16,7 +14,6 @@ for candidate in "${HIKARI_BIN:-}" "${HIKARI_PATH:-}"; do
   fi
 done
 
-# Search Theos toolchains first, then common local install locations.
 for base in "${theos_path:+$theos_path/toolchain}" "${HOME}/.local/opt" "${HOME}/tools" "${HOME}/sdk"; do
   [ -n "$base" ] || continue
   for candidate in "$base"/hikari*/bin "$base"/Hikari*/bin "$base"/Hikari-*/bin "$base"/*/hikari*/bin "$base"/*/Hikari*/bin; do
